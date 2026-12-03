@@ -281,7 +281,7 @@ jobs:
       # would land on another digest.
       - name: Locate the shared chart push
         id: chart-push
-        uses: krateo-platformops/.github/.github/actions/chart-push@f6185ef0a8161a4201217d6ce0953718fc736fe0 # 1.1.0
+        uses: krateo-platformops/.github/.github/actions/chart-push@f948f9046df140da56e4668dbb14411f08ceeab4 # 3.1.0
 
       - name: Push every chart to GHCR
         env:
