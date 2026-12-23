@@ -339,7 +339,7 @@ def check_cluster(tmp):
         ("a pool name starting with '.'", merged(VALID_DEVICES, {"pools": {"images": {"name": ".glance"}}}),
          "pools.images.name"),
         ("two roles on one pool", merged(VALID_DEVICES, {"pools": {"vms": {"enabled": True, "name": "cinder.volumes"}}}),
-         "also pools.volumes.name"),
+         "pools.vms.name is already the name of another pool"),
     ]
     for label, vals, frag in refusals:
         rc, out, err = render(w, vals)

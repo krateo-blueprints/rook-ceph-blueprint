@@ -10,8 +10,8 @@ lookup on that one line.
 {{- end -}}
 
 {{/*
-ceph.preconditions.require (list $ $needed $why): refuse to render while any CRD in $needed is not served, naming
-each absent one and what installs it.
+ceph.preconditions.require: refuse to render while a CRD of Rook that this chart uses is not served, naming the first absent
+one and what installs it.
 
 Measured only on a live cluster: core-provider's own CRD (compositiondefinitions.core.krateo.io) is the witness. Where
 it is not found the render is offline (helm template, the gates), nothing can be checked there, and nothing is
@@ -20,14 +20,11 @@ where the operator is already looking, while the objects it would otherwise crea
 Issuers, webhooks whose CA cert-manager injects) fail later and elsewhere.
 */}}
 {{- define "ceph.preconditions.require" -}}
-{{- $top := index . 0 -}}{{- $needed := index . 1 -}}{{- $why := index . 2 -}}
 {{- if include "ceph.preconditions.crdServed" "compositiondefinitions.core.krateo.io" -}}
-{{- $absent := list -}}
-{{- range $n := $needed -}}
-{{- if not (include "ceph.preconditions.crdServed" $n) -}}{{- $absent = append $absent $n -}}{{- end -}}
+{{- range $n := list "cephclusters.ceph.rook.io" "cephblockpools.ceph.rook.io" "cephclients.ceph.rook.io" -}}
+{{- if not (include "ceph.preconditions.crdServed" $n) -}}
+{{- fail (printf "\n\n%s needs the CustomResourceDefinition %s, and this cluster does not serve it.\n\nInstall the rook-operator chart of this repository first, in this namespace: it vendors Rook's CustomResourceDefinitions and its operator, and its per-cluster RBAC is what this cluster's daemons run as.\n\nThis render proceeds by itself on the next reconcile once they are served; nothing has to be re-run.\n" $.Chart.Name $n) -}}
 {{- end -}}
-{{- if $absent -}}
-{{- fail (printf "\n\n%s needs CustomResourceDefinitions this cluster does not serve: %s.\n\n%s\n\nThis render proceeds by itself on the next reconcile once they are served; nothing has to be re-run.\n" $top.Chart.Name (join ", " $absent) $why) -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}
