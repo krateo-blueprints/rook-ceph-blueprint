@@ -18,7 +18,7 @@ The two Compositions, as you apply them once both CompositionDefinitions are reg
 - [rook-ceph-cluster.yaml](rook-ceph-cluster.yaml): kind `RookCephCluster`, a Ceph cluster with the pools, users and
   read grant an OpenStack install in namespace `openstack` consumes.
 
-Both are served at `composition.krateo.io/v0-1-0`, the version of this repository's release that installs them, and
+Both are served at `composition.krateo.io/v0-1-1`, the version of this repository's release that installs them, and
 both live in `rook-ceph`: the cluster must be in the operator's namespace, where Rook's per-cluster RBAC is.
 Applying both at once converges: the cluster refuses to render until Rook's CRDs and that RBAC exist, and then renders
 on the next reconcile.
