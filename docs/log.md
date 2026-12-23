@@ -14,6 +14,10 @@ timestamp: 2026-11-19T00:00:00+00:00
 ---
 # Log
 
+## 0.1.1
+
+- **Reworded error messages.** What the charts refuse is unchanged. If several of Rook's definitions are missing, the message names the first one.
+
 ## 0.1.0 (initial)
 
 - **Rook v1.21.3.** Vendored from `deploy/examples` at the tag. First pinned to v1.21.1 (2026-11-18), then v1.21.2.
