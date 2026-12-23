@@ -27,7 +27,7 @@ compares):
 {{- $text := regexReplaceAll "(?m)^(\\s*namespace:\\s*)rook-ceph(\\s*#.*)?$" $doc (printf "${1}%s" $ns) }}
 {{- $o := $text | fromYaml }}
 {{- if hasKey $o "Error" }}
-{{- fail (printf "files/upstream/%s: a document does not parse: %v" $file $o.Error) }}
+{{- fail (printf "files/upstream/%s: a document in it does not parse" $file) }}
 {{- end }}
 {{- if $o.kind }}
 {{- $drop := or (eq $o.kind "Namespace") (hasPrefix "csi.ceph.io/" ($o.apiVersion | default "")) (and (eq $o.kind "ConfigMap") (eq $o.metadata.name "rook-csi-operator-image-set-configmap")) }}

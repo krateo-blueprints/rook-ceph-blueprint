@@ -15,18 +15,18 @@ ceph.validate: refuse values that cannot make a working cluster, naming the valu
 {{- fail "\n\nosd.source is storageClass and osd.storageClass.name is empty: name a StorageClass that serves volumeMode Block.\n" -}}
 {{- end -}}
 {{- else -}}
-{{- fail (printf "\n\nosd.source %q: devices or storageClass.\n" $v.osd.source) -}}
+{{- fail "\n\nosd.source must be devices or storageClass.\n" -}}
 {{- end -}}
 {{- if not $v.testOnly -}}
 {{- if lt (int $v.replication.size) 3 -}}
-{{- fail (printf "\n\nreplication.size %d: below 3 a single lost failure domain stops writes or loses data. Set testOnly: true for a throwaway cluster.\n" (int $v.replication.size)) -}}
+{{- fail "\n\nreplication.size is below 3: a single lost failure domain stops writes or loses data. Set testOnly: true for a throwaway cluster.\n" -}}
 {{- end -}}
 {{- if lt (int $v.mon.count) 3 -}}
-{{- fail (printf "\n\nmon.count %d: below 3 the monitors have no quorum to survive a loss. Set testOnly: true for a throwaway cluster.\n" (int $v.mon.count)) -}}
+{{- fail "\n\nmon.count is below 3: the monitors have no quorum to survive a loss. Set testOnly: true for a throwaway cluster.\n" -}}
 {{- end -}}
 {{- end -}}
 {{- if eq (mod (int $v.mon.count) 2) 0 -}}
-{{- fail (printf "\n\nmon.count %d is even: an even monitor count tolerates no more failures than one fewer. Use an odd count.\n" (int $v.mon.count)) -}}
+{{- fail "\n\nmon.count is even: an even monitor count tolerates no more failures than one fewer. Use an odd count.\n" -}}
 {{- end -}}
 {{- if not (or $v.pools.volumes.enabled $v.pools.images.enabled) -}}
 {{- fail "\n\nNo pool is enabled: enable pools.volumes (cinder) or pools.images (glance).\n" -}}
@@ -40,10 +40,10 @@ pools (.mgr, .nfs, .nvmeof, .rgw.root). So each pool name must be a Kubernetes o
 {{- $p := index $v.pools $role -}}
 {{- if $p.enabled -}}
 {{- if or (gt (len $p.name) 253) (not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$" $p.name)) -}}
-{{- fail (printf "\n\npools.%s.name %q: Rook names the Ceph pool after its CephBlockPool object, so the name must be a Kubernetes object name (lowercase letters, digits, '-' and '.', starting and ending with a letter or digit, at most 253 characters).\n" $role $p.name) -}}
+{{- fail (printf "\n\npools.%s.name: Rook names the Ceph pool after its CephBlockPool object, so the name must be a Kubernetes object name (lowercase letters, digits, '-' and '.', starting and ending with a letter or digit, at most 253 characters).\n" $role) -}}
 {{- end -}}
 {{- if hasKey $seen $p.name -}}
-{{- fail (printf "\n\npools.%s.name %q is also pools.%s.name: two roles cannot share one pool object.\n" $role $p.name (get $seen $p.name)) -}}
+{{- fail (printf "\n\npools.%s.name is already the name of another pool: two roles cannot share one pool object.\n" $role) -}}
 {{- end -}}
 {{- $_ := set $seen $p.name $role -}}
 {{- end -}}

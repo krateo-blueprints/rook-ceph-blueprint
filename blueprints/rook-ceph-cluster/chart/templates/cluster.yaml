@@ -1,5 +1,5 @@
 {{- include "ceph.validate" . -}}
-{{- include "ceph.preconditions.require" (list $ (list "cephclusters.ceph.rook.io" "cephblockpools.ceph.rook.io" "cephclients.ceph.rook.io") "Install the rook-operator chart of this repository first, in this namespace: it vendors Rook's CustomResourceDefinitions and its operator, and its per-cluster RBAC is what this cluster's daemons run as.") -}}
+{{- include "ceph.preconditions.require" . -}}
 {{- include "ceph.preconditions.requireClusterRBAC" . -}}
 {{- $v := .Values }}
 apiVersion: ceph.rook.io/v1
