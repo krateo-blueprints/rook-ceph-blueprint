@@ -85,12 +85,12 @@ if len(img) != 1 or vi.get("repository") != img[0]["image"] or str(vi.get("tag")
     failures.append("rook-operator: values image %s:%s, upstream deploys %s:%s"
                     % (vi.get("repository"), vi.get("tag"), img[0]["image"] if img else "?", tag))
 
-tpl = open(os.path.join(ROOT, "blueprints", "rook-ceph-cluster", "chart", "templates", "cluster.yaml")).read()
-m = re.search(r'include "ceph\.preconditions\.require" \(list \$ \(list ([^)]*)\)', tpl)
+tpl = open(os.path.join(ROOT, "blueprints", "rook-ceph-cluster", "chart", "templates", "_preconditions.tpl")).read()
+m = re.search(r'range \$n := list ((?:"[^"]+" ?)+)-\}\}', tpl)
 got = re.findall(r'"([^"]+)"', m.group(1)) if m else None
 want = ["cephclusters.ceph.rook.io", "cephblockpools.ceph.rook.io", "cephclients.ceph.rook.io"]
 if got != want:
-    failures.append("rook-ceph-cluster: cluster.yaml requires %s, want %s (the kinds it renders)" % (got, want))
+    failures.append("rook-ceph-cluster: _preconditions.tpl requires %s, want %s (the kinds it renders)" % (got, want))
 crds = {d["metadata"]["name"] for d in yaml.safe_load_all(open(os.path.join(
     ROOT, "blueprints", "rook-operator", "chart", "files", "upstream", "crds.yaml"))) if d}
 for n in want:
